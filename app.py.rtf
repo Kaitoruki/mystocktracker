@@ -1,0 +1,84 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import streamlit as st\
+import yfinance as yf\
+import pandas as pd\
+from datetime import datetime\
+\
+# \uc0\u39029 \u38754 \u22522 \u30784 \u35774 \u32622 \
+st.set_page_config(page_title="\uc0\u32654 \u32929 \u24320 \u30424 \u21069 \u21736 \u31449 ", layout="wide")\
+st.title("\uc0\u55358 \u56709  \u32654 \u32929 \u24320 \u30424 \u21069 \u21736 \u31449  - \u27599 \u26085 \u20116 \u27493 \u27861 ")\
+st.write(f"\uc0\u24403 \u21069 \u26102 \u38388  (\u31995 \u32479 ): \{datetime.now().strftime('%Y-%m-%d %H:%M:%S')\}")\
+\
+# \uc0\u33719 \u21462 \u25968 \u25454 \u30340 \u20989 \u25968  (\u21152 \u20837 \u32531 \u23384 \u65292 \u36991 \u20813 \u39057 \u32321 \u35831 \u27714 \u34987 \u38480 \u21046 )\
+@st.cache_data(ttl=60) # \uc0\u32531 \u23384 60\u31186 \
+def get_market_data(ticker_symbol):\
+    ticker = yf.Ticker(ticker_symbol)\
+    todays_data = ticker.history(period='5d')\
+    if todays_data.empty:\
+        return None, None\
+    current_price = todays_data['Close'].iloc[-1]\
+    prev_close = todays_data['Close'].iloc[-2]\
+    pct_change = ((current_price - prev_close) / prev_close) * 100\
+    return current_price, pct_change\
+\
+# \uc0\u23450 \u20041 \u20320 \u38656 \u35201 \u30417 \u25511 \u30340 \u36164 \u20135 \u28165 \u21333 \
+MACRO_TICKERS = \{"10\uc0\u24180 \u26399 \u32654 \u20538 \u25910 \u30410 \u29575 ": "^TNX", "2\u24180 \u26399 \u32654 \u20538 \u25910 \u30410 \u29575 ": "^IRX", "\u32654 \u20803 \u25351 \u25968 ": "DX-Y.NYB"\}\
+FUTURES_TICKERS = \{"\uc0\u26631 \u26222 500\u26399 \u36135 ": "ES=F", "\u32435 \u26031 \u36798 \u20811 100\u26399 \u36135 ": "NQ=F", "VIX\u24656 \u24908 \u25351 \u25968 ": "^VIX"\}\
+TECH_LEADERS = \{"\uc0\u33521 \u20255 \u36798  (NVDA)": "NVDA", "\u33529 \u26524  (AAPL)": "AAPL", "\u24494 \u36719  (MSFT)": "MSFT"\}\
+\
+# \uc0\u28210 \u26579 \u30475 \u26495 \u30028 \u38754 \
+st.divider()\
+\
+# \uc0\u31532 \u19968 \u27493  & \u31532 \u20108 \u27493 \u65306 \u23439 \u35266 \u27700 \u28201  (\u32654 \u20538 \u12289 \u32654 \u20803 \u12289 \u26399 \u36135 )\
+st.header("1\uc0\u65039 \u8419  & 2\u65039 \u8419  \u23439 \u35266 \u27700 \u28201 \u19982 \u24066 \u22330 \u24773 \u32490 ")\
+col1, col2, col3, col4, col5 = st.columns(5)\
+\
+all_macro = \{**MACRO_TICKERS, **FUTURES_TICKERS\}\
+cols = [col1, col2, col3, col4, col5, col1] \
+for i, (name, symbol) in enumerate(all_macro.items()):\
+    price, change = get_market_data(symbol)\
+    if price is not None:\
+        cols[i].metric(label=name, value=f"\{price:.2f\}", delta=f"\{change:.2f\}%")\
+\
+st.divider()\
+\
+# \uc0\u31532 \u19977 \u27493 \u65306 \u20851 \u38190 \u23439 \u35266 \u25968 \u25454 \u25552 \u37266 \
+st.header("3\uc0\u65039 \u8419  \u23439 \u35266 \u39044 \u26399 \u25490 \u38647 ")\
+st.info("\uc0\u55357 \u56481  \u25552 \u31034 \u65306 \u37325 \u28857 \u20851 \u27880 \u26412 \u21608 \u37325 \u22823 \u25968 \u25454 \u21457 \u24067 \u26102 \u38388 \u12290 \u20855 \u20307 \u25968 \u25454 \u20844 \u24067 \u21069 \u21518 \u35831 \u35686 \u24789  VIX \u39129 \u21319 \u12290 ")\
+\
+st.divider()\
+\
+# \uc0\u31532 \u22235 \u27493 \u65306 \u34892 \u19994 \u40857 \u22836 \u34920 \u29616 \
+st.header("4\uc0\u65039 \u8419  \u34892 \u19994 \u40857 \u22836 \u39118 \u21521 \u26631 ")\
+t_col1, t_col2, t_col3 = st.columns(3)\
+tech_cols = [t_col1, t_col2, t_col3]\
+\
+for i, (name, symbol) in enumerate(TECH_LEADERS.items()):\
+    price, change = get_market_data(symbol)\
+    if price is not None:\
+        tech_cols[i].metric(label=name, value=f"$\{price:.2f\}", delta=f"\{change:.2f\}%")\
+        \
+st.divider()\
+\
+# \uc0\u20391 \u36793 \u26639 \u65306 \u21152 \u20837 \u19968 \u20123 \u20998 \u26512 \u35299 \u35835 \u36923 \u36753 \
+st.sidebar.header("\uc0\u55358 \u56598  \u30424 \u38754 AI\u35299 \u35835 \u21028 \u23450 ")\
+_, tnx_change = get_market_data("^TNX")\
+_, dx_change = get_market_data("DX-Y.NYB")\
+_, vix_price = get_market_data("^VIX")\
+\
+if tnx_change and dx_change:\
+    if tnx_change > 1.0 and dx_change > 0.5:\
+        st.sidebar.error("\uc0\u55357 \u56628  \u26497 \u24230 \u35686 \u24789 \u65306 \u32654 \u20538 \u19982 \u32654 \u20803 \u21452 \u26432 \u65292 \u36164 \u37329 \u22312 \u25764 \u36864 \u65292 \u31185 \u25216 \u32929 \u22823 \u27010 \u29575 \u25215 \u21387 \u12290 ")\
+    elif tnx_change < -1.0 and dx_change < -0.5:\
+        st.sidebar.success("\uc0\u55357 \u57314  \u39118 \u38505 \u20559 \u22909 \u19978 \u21319 \u65306 \u21033 \u29575 \u31471 \u19982 \u27719 \u29575 \u31471 \u21452 \u37325 \u21033 \u22909 \u65292 \u36866 \u21512 \u36827 \u25915 \u12290 ")\
+    else:\
+        st.sidebar.warning("\uc0\u55357 \u57313  \u23439 \u35266 \u38663 \u33633 \u65306 \u26410 \u35265 \u21333 \u36793 \u36235 \u21183 \u65292 \u38656 \u32467 \u21512 \u37325 \u35201 \u36130 \u25253 \u19982 \u25968 \u25454 \u20915 \u23450 \u12290 ")\
+        \
+if vix_price and vix_price > 20:\
+    st.sidebar.error("\uc0\u9888 \u65039  VIX \u36229 \u36807  20\u65292 \u24066 \u22330 \u24656 \u24908 \u24773 \u32490 \u25260 \u22836 \u65292 \u26399 \u26435 \u31561 \u34893 \u29983 \u21697 \u21464 \u36149 \u65292 \u27880 \u24847 \u25511 \u21046 \u20179 \u20301 \u65281 ")}
